@@ -1,0 +1,19 @@
+{
+  "name": "goldenmunch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rank a restaurant menu by calories and protein per dollar. Static PWA for GitHub Pages.",
+  "homepage": "https://rdonegan5.github.io/GoldenMunch/",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs --open",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test",
+    "stamp": "node scripts/bump-version.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-shortcut.ps1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

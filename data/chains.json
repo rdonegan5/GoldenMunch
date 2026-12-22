@@ -1,0 +1,102 @@
+{
+  "about": "Hand-made from each chain's own published US nutrition info. Prices are left out on purpose: they vary by location and by app. Values are per item as the chain lists it; null = not published.",
+  "chains": [
+    {
+      "id": "mcdonalds",
+      "name": "McDonald's",
+      "emoji": "🍔",
+      "source": "https://www.mcdonalds.com/us/en-us/full-menu.html",
+      "sourceTitle": "McDonald's USA menu item nutrition",
+      "checked": "2026-12-21",
+      "items": [
+        { "name": "Big Mac", "kcal": 580, "protein": 25, "fibre": 3, "sugar": 7, "addedSugar": 5, "fat": 34 },
+        { "name": "Quarter Pounder with Cheese", "kcal": 520, "protein": 30, "fibre": 2, "sugar": 10, "addedSugar": 8, "fat": 26 },
+        { "name": "McDouble", "kcal": 390, "protein": 22, "fibre": 2, "sugar": 6, "addedSugar": 5, "fat": 20 },
+        { "name": "Cheeseburger", "kcal": 300, "protein": 15, "fibre": 2, "sugar": 6, "addedSugar": 5, "fat": 13 },
+        { "name": "McChicken", "kcal": 390, "protein": 14, "fibre": 1, "sugar": 4, "addedSugar": 4, "fat": 21 },
+        { "name": "McCrispy", "kcal": 470, "protein": 26, "fibre": 1, "sugar": 9, "addedSugar": 7, "fat": 20 },
+        { "name": "Chicken McNuggets (10 pc)", "kcal": 410, "protein": 23, "fibre": 1, "sugar": 0, "addedSugar": 0, "fat": 24 },
+        { "name": "Filet-O-Fish", "kcal": 380, "protein": 16, "fibre": 1, "sugar": 4, "addedSugar": 4, "fat": 19 },
+        { "name": "Ranch Snack Wrap", "kcal": 400, "protein": 17, "fibre": 1, "sugar": 3, "addedSugar": 1, "fat": 23 },
+        { "name": "Medium Fries", "kcal": 320, "protein": 5, "fibre": 4, "sugar": 0, "addedSugar": 0, "fat": 15 }
+      ]
+    },
+    {
+      "id": "chipotle",
+      "name": "Chipotle",
+      "emoji": "🌯",
+      "source": "https://www.chipotle.com/content/dam/chipotle/menu/nutrition/paper-menu-standard-no-pricing120221-us.pdf",
+      "sourceTitle": "Chipotle US nutrition facts (per ingredient; standard builds summed)",
+      "checked": "2026-12-21",
+      "note": "Builds: 4 oz each of rice, beans, protein and salsa, 1 oz cheese. The PDF may be older than the live calculator.",
+      "items": [
+        { "name": "Chicken Burrito", "kcal": 975, "protein": 58, "fibre": 12, "sugar": 3, "addedSugar": null, "fat": 29.5 },
+        { "name": "Chicken Bowl", "kcal": 655, "protein": 50, "fibre": 9, "sugar": 3, "addedSugar": null, "fat": 20.5 },
+        { "name": "Steak Bowl", "kcal": 625, "protein": 39, "fibre": 10, "sugar": 3, "addedSugar": null, "fat": 19.5 },
+        { "name": "Sofritas Bowl (vegan)", "kcal": 535, "protein": 21, "fibre": 13, "sugar": 10, "addedSugar": null, "fat": 15.5 },
+        { "name": "Chips & Guac", "kcal": 770, "protein": 9, "fibre": 13, "sugar": 2, "addedSugar": null, "fat": 47 }
+      ]
+    },
+    {
+      "id": "tacobell",
+      "name": "Taco Bell",
+      "emoji": "🌮",
+      "source": "https://www.tacobell.com/food",
+      "sourceTitle": "Taco Bell US menu nutrition labels",
+      "checked": "2026-12-21",
+      "items": [
+        { "name": "Crunchy Taco", "kcal": 170, "protein": 7, "fibre": 3, "sugar": 0, "addedSugar": 0, "fat": 9 },
+        { "name": "Soft Taco (beef)", "kcal": 180, "protein": 9, "fibre": 3, "sugar": 1, "addedSugar": 0, "fat": 8 },
+        { "name": "Bean Burrito", "kcal": 360, "protein": 13, "fibre": 8, "sugar": 3, "addedSugar": 2, "fat": 10 },
+        { "name": "Beefy 5-Layer Burrito", "kcal": 490, "protein": 17, "fibre": 7, "sugar": 4, "addedSugar": 2, "fat": 18 },
+        { "name": "Burrito Supreme (beef)", "kcal": 390, "protein": 16, "fibre": 8, "sugar": 4, "addedSugar": 2, "fat": 14 },
+        { "name": "Cheesy Double Beef Burrito", "kcal": 560, "protein": 20, "fibre": 7, "sugar": 3, "addedSugar": 2, "fat": 25 },
+        { "name": "Crunchwrap Supreme", "kcal": 530, "protein": 15, "fibre": 6, "sugar": 6, "addedSugar": 2, "fat": 20 },
+        { "name": "Cheesy Gordita Crunch", "kcal": 480, "protein": 20, "fibre": 6, "sugar": 4, "addedSugar": 0, "fat": 26 },
+        { "name": "Cantina Chicken Bowl", "kcal": 630, "protein": 26, "fibre": 11, "sugar": 4, "addedSugar": 0, "fat": 34 },
+        { "name": "Black Beans & Rice", "kcal": 160, "protein": 4, "fibre": 5, "sugar": 0, "addedSugar": 0, "fat": 4.5 }
+      ]
+    },
+    {
+      "id": "chickfila",
+      "name": "Chick-fil-A",
+      "emoji": "🍗",
+      "source": "https://www.chick-fil-a.com/menu",
+      "sourceTitle": "Chick-fil-A menu nutrition & allergens",
+      "checked": "2026-12-21",
+      "items": [
+        { "name": "Chicken Sandwich", "kcal": 420, "protein": 29, "fibre": 1, "sugar": 6, "addedSugar": null, "fat": 16 },
+        { "name": "Spicy Chicken Sandwich", "kcal": 450, "protein": 28, "fibre": 1, "sugar": 6, "addedSugar": null, "fat": 18 },
+        { "name": "Deluxe Sandwich", "kcal": 490, "protein": 32, "fibre": 1, "sugar": 7, "addedSugar": null, "fat": 21 },
+        { "name": "Grilled Chicken Sandwich", "kcal": 390, "protein": 28, "fibre": 3, "sugar": 11, "addedSugar": null, "fat": 11 },
+        { "name": "Nuggets (8 ct)", "kcal": 250, "protein": 27, "fibre": 0, "sugar": 1, "addedSugar": null, "fat": 11 },
+        { "name": "Grilled Nuggets (8 ct)", "kcal": 130, "protein": 25, "fibre": 0, "sugar": 1, "addedSugar": null, "fat": 3 },
+        { "name": "Chick-n-Strips (3 ct)", "kcal": 310, "protein": 29, "fibre": 0, "sugar": 2, "addedSugar": null, "fat": 14 },
+        { "name": "Cool Wrap", "kcal": 660, "protein": 43, "fibre": 14, "sugar": 5, "addedSugar": null, "fat": 45 },
+        { "name": "Waffle Fries (medium)", "kcal": 420, "protein": 5, "fibre": 5, "sugar": 1, "addedSugar": null, "fat": 24 },
+        { "name": "Mac & Cheese (medium)", "kcal": 450, "protein": 20, "fibre": 3, "sugar": 3, "addedSugar": null, "fat": 29 }
+      ]
+    },
+    {
+      "id": "subway",
+      "name": "Subway",
+      "emoji": "🥪",
+      "source": "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf",
+      "sourceTitle": "Subway U.S. Nutrition Information (Oct 2026)",
+      "checked": "2026-12-21",
+      "note": "6-inch subs as Subway builds them (default bread, cheese, veg and sauce).",
+      "items": [
+        { "name": "6\" Steak Philly", "kcal": 510, "protein": 28, "fibre": 2, "sugar": 5, "addedSugar": 3, "fat": 25 },
+        { "name": "6\" Grilled Chicken", "kcal": 510, "protein": 31, "fibre": 3, "sugar": 5, "addedSugar": 3, "fat": 24 },
+        { "name": "6\" Chicken & Bacon Ranch", "kcal": 580, "protein": 35, "fibre": 3, "sugar": 5, "addedSugar": 4, "fat": 29 },
+        { "name": "6\" Sweet Onion Teriyaki", "kcal": 430, "protein": 29, "fibre": 4, "sugar": 20, "addedSugar": 16, "fat": 11 },
+        { "name": "6\" B.M.T.", "kcal": 590, "protein": 26, "fibre": 2, "sugar": 5, "addedSugar": 3, "fat": 35 },
+        { "name": "6\" Meatball Marinara", "kcal": 550, "protein": 26, "fibre": 4, "sugar": 7, "addedSugar": 4, "fat": 27 },
+        { "name": "6\" Oven-Roasted Turkey", "kcal": 470, "protein": 25, "fibre": 3, "sugar": 5, "addedSugar": 3, "fat": 22 },
+        { "name": "6\" Tuna", "kcal": 560, "protein": 27, "fibre": 2, "sugar": 4, "addedSugar": 3, "fat": 32 },
+        { "name": "6\" Veggie Delite", "kcal": 310, "protein": 16, "fibre": 4, "sugar": 6, "addedSugar": 4, "fat": 10 },
+        { "name": "Chocolate Chip Cookie", "kcal": 210, "protein": 2, "fibre": 0, "sugar": 18, "addedSugar": 18, "fat": 10 }
+      ]
+    }
+  ]
+}

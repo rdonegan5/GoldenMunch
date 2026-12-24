@@ -1,8 +1,8 @@
 // GoldenMunch UI: pick or type a menu, tune the ranking, see the best picks. Everything stays in this browser.
-import { rankMenu, parseMenu, menuFromChain } from './rank.js?v=202612241009';
-import './feedback-init.js?v=202612241009';
-import { load, save, putMenu, removeMenu } from './store.js?v=202612241009';
-import { readLink, readMenu, findTarget, suggestMerge, applySuggestions, feeSuggestion, captureLabel, encodeMenu, encodeLink } from './menu-io.js?v=202612241009';
+import { rankMenu, parseMenu, menuFromChain } from './rank.js?v=202612241839';
+import './feedback-init.js?v=202612241839';
+import { load, save, putMenu, removeMenu } from './store.js?v=202612241839';
+import { readLink, readMenu, findTarget, suggestMerge, applySuggestions, feeSuggestion, captureLabel, encodeMenu, encodeLink } from './menu-io.js?v=202612241839';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

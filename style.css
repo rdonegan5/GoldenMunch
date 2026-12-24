@@ -187,6 +187,23 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .paste textarea { width: 100%; border: 2px solid var(--line); border-radius: 16px; padding: 10px; background: #fff; outline: 0; resize: vertical; }
 .paste textarea:focus { border-color: var(--gold-deep); }
 
+.item.check { border-color: var(--gold-deep); background: #fff8dc; }
+.item.check .f-name::placeholder { color: var(--amber); }
+
+/* ---------- import (from the Reader extension or a file) ---------- */
+.import { margin-top: 12px; display: grid; gap: 8px; background: #fff; border: 2px solid var(--gold-deep); border-radius: 16px; padding: 12px; }
+.import h3 { display: flex; gap: 8px; align-items: baseline; }
+.import p { margin: 0; }
+.import .target { display: flex; gap: 8px; align-items: center; font-weight: 800; }
+.import select { font: inherit; font-weight: 700; border: 2px solid var(--line); border-radius: 12px; padding: 6px 8px; background: var(--card); min-width: 0; flex: 1; }
+.import .warn { color: var(--tomato); font-weight: 700; font-size: 0.85rem; }
+.suggest { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 280px; overflow: auto; }
+.suggest li { padding: 4px 2px; border-top: 1.5px dashed var(--line); font-size: 0.9rem; }
+.suggest label, .fee-row { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+.suggest .price-differs span { color: var(--amber); }
+.suggest em.chk, .fee-row em { font-style: normal; font-size: 0.72rem; font-weight: 800; background: #fff3c4; border: 1.5px solid var(--gold-deep); border-radius: 6px; padding: 0 4px; }
+.fee-row { font-size: 0.88rem; font-weight: 700; }
+
 button {
   border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 900; cursor: pointer;
   background: var(--gold); box-shadow: 0 3px 0 var(--gold-deep); transition: transform 0.08s;

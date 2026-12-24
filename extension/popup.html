@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>GoldenMunch Reader</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/icon-32.png" alt="" width="28" height="28" />
+      <div>
+        <h1>GoldenMunch Reader</h1>
+        <p class="local">🔒 Local only: read on this PC with Ollama. Nothing is sent anywhere else.</p>
+      </div>
+    </header>
+
+    <section class="switches">
+      <label class="toggle"><input id="auto" type="checkbox" /><span class="knob"></span><span>Auto-read menu pages</span></label>
+      <label class="toggle"><input id="site" type="checkbox" /><span class="knob"></span><span id="site-label">Auto-read on this site</span></label>
+      <p id="auto-note" class="hint"></p>
+    </section>
+
+    <div id="terms" class="warn" hidden></div>
+
+    <section class="read">
+      <button id="read" type="button">Read this page now</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="result" hidden>
+      <div class="meta">
+        <label class="field grow"><span>Restaurant</span><input id="restaurant" /></label>
+        <label class="field"><span>Prices are</span>
+          <select id="context">
+            <option value="delivery-app">delivery-app prices</option>
+            <option value="pickup">pickup</option>
+            <option value="in-store">in-store</option>
+            <option value="direct-site">restaurant site</option>
+          </select>
+        </label>
+      </div>
+      <table>
+        <thead><tr><th>Item</th><th>Size</th><th>$</th><th>kcal</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="hint"><span class="chk-key"></span> = check me (the price wasn't found in the page text, or the layout was unclear). Fix or delete rows before sending.</p>
+      <p id="fees" class="hint"></p>
+      <p id="method" class="hint"></p>
+      <div class="buttons">
+        <button id="send" type="button">Send to GoldenMunch</button>
+        <button id="download" type="button" class="ghost">Download JSON</button>
+        <button id="clear" type="button" class="ghost">Clear</button>
+      </div>
+      <p class="hint">GoldenMunch shows what it would add or fill in, and only changes your own items when you tick them.</p>
+    </section>
+
+    <details class="settings">
+      <summary>Settings</summary>
+      <label class="field"><span>Ollama address (this PC only)</span><input id="ollamaUrl" placeholder="http://localhost:11434" /></label>
+      <label class="field"><span>Model (empty = pick automatically)</span><input id="model" placeholder="qwen2.5vl:7b" list="models" /></label>
+      <datalist id="models"></datalist>
+      <button id="test" type="button" class="ghost small">Test Ollama</button>
+      <p id="test-msg" class="hint"></p>
+      <label class="check"><input id="useScreenshot" type="checkbox" /> Send a screenshot of the visible page to the local model too</label>
+      <label class="check"><input id="keepAutoOn" type="checkbox" /> Keep auto-read on after the browser restarts</label>
+      <label class="field"><span>GoldenMunch address</span><input id="appUrl" placeholder="https://rdonegan5.github.io/GoldenMunch/" /></label>
+      <div id="off-sites"></div>
+    </details>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

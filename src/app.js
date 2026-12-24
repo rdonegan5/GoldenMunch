@@ -1,6 +1,8 @@
 // GoldenMunch UI: pick or type a menu, tune the ranking, see the best picks. Everything stays in this browser.
-import { rankMenu, parseMenu, menuFromChain } from './rank.js?v=202612220334';
-import { load, save, putMenu, removeMenu } from './store.js?v=202612220334';
+import { rankMenu, parseMenu, menuFromChain } from './rank.js?v=202612241009';
+import './feedback-init.js?v=202612241009';
+import { load, save, putMenu, removeMenu } from './store.js?v=202612241009';
+import { readLink, readMenu, findTarget, suggestMerge, applySuggestions, feeSuggestion, captureLabel, encodeMenu, encodeLink } from './menu-io.js?v=202612241009';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -65,11 +67,13 @@ function renderChips() {
   });
   $('chips').innerHTML = [...mine, ...chainChips, '<button type="button" class="chip add" data-new="1">+ My own</button>'].join('');
   const src = cur && cur.source;
-  $('source').innerHTML = src
-    ? `Nutrition: <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.title)}</a>, checked ${esc(src.checked)}. Add your local prices.`
-    : cur
-      ? 'Your own menu. Saved on this device.'
-      : 'Pick a chain or start your own.';
+  const cap = cur && cur.capture ? ` ${esc(captureLabel(cur.capture))}.` : '';
+  $('source').innerHTML =
+    (src
+      ? `Nutrition: <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.title)}</a>, checked ${esc(src.checked)}.${cap ? '' : ' Add your local prices.'}`
+      : cur
+        ? 'Your own menu. Saved on this device.'
+        : 'Pick a chain or start your own.') + cap;
 }
 
 const FIELDS = [
@@ -95,7 +99,7 @@ function renderEditor() {
   }
   $('items').innerHTML = m.items
     .map(
-      (it, i) => `<div class="item" data-i="${i}">
+      (it, i) => `<div class="item${it.check ? ' check' : ''}" data-i="${i}"${it.check ? ' title="Read from a web page: check the name and price"' : ''}>
         ${FIELDS.map(([k, label, mode, step]) => {
           const v = it[k] ?? '';
           return k === 'name'
@@ -237,6 +241,11 @@ $('items').addEventListener('input', (e) => {
   if (!row || !k || !m) return;
   const it = m.items[Number(row.dataset.i)];
   it[k] = k === 'name' ? e.target.value : e.target.value === '' ? null : Number(e.target.value);
+  if (it.check) {
+    delete it.check; // the user has looked at it
+    row.classList.remove('check');
+    row.removeAttribute('title');
+  }
   touch();
   renderResults();
 });
@@ -292,6 +301,195 @@ $('paste-add').addEventListener('click', () => {
   renderAll();
 });
 
+// ---------- import / export ----------
+// An import (a #import= link from the GoldenMunch Reader extension, or a JSON file) is shown as
+// suggestions first. It never changes a price or kcal the user typed unless they tick it.
+
+let pending = null; // { menu, target: 'new' | <menu id> | 'chain:<id>', suggestions, ticked: Set, fees, feeOn } | { error }
+
+function startImport(result) {
+  if (!result) return;
+  if (result.error) pending = { error: result.error };
+  else {
+    const t = findTarget(result.menu, data.menus, chains);
+    pending = { menu: result.menu, target: t ? (t.kind === 'menu' ? t.id : `chain:${t.id}`) : 'new' };
+    const fees = feeSuggestion(result.menu.fees, data.settings || {});
+    pending.fees = fees;
+    pending.feeOn = !!fees?.on;
+    prepareTarget();
+  }
+  renderImporter();
+  $('importer').scrollIntoView({ block: 'nearest' });
+}
+
+function targetMenu(target) {
+  if (target === 'new') return null;
+  if (target.startsWith('chain:')) {
+    const c = chains.find((x) => `chain:${x.id}` === target);
+    return c ? menuFromChain(c) : null;
+  }
+  return data.menus.find((m) => m.id === target) || null;
+}
+
+function prepareTarget() {
+  const base = targetMenu(pending.target);
+  if (!base) {
+    pending.suggestions = null;
+    return;
+  }
+  const { suggestions, same } = suggestMerge(base.items, pending.menu.items);
+  pending.suggestions = suggestions;
+  pending.same = same;
+  pending.ticked = new Set(suggestions.filter((s) => s.on).map((s) => s.id));
+}
+
+const SUGGESTION_TEXT = {
+  add: (s) => `Add <b>${esc(s.name)}</b>${s.to != null ? ` at ${money(s.to)}` : ''}${s.item.check ? ' <em class="chk">check</em>' : ''}`,
+  'fill-price': (s) => `Price for <b>${esc(s.name)}</b>: ${money(s.to)}`,
+  'fill-kcal': (s) => `kcal for <b>${esc(s.name)}</b>: ${fmt(s.to)}`,
+  'price-differs': (s) => `<b>${esc(s.name)}</b>: yours ${money(s.from)}, page ${money(s.to)}. Replace yours?`,
+};
+
+function renderImporter() {
+  const el = $('importer');
+  if (!pending) {
+    el.innerHTML = '';
+    return;
+  }
+  if (pending.error) {
+    el.innerHTML = `<div class="import"><h3>📥 Import</h3><p>${esc(pending.error)}</p><button type="button" class="ghost small" data-imp="dismiss">OK</button></div>`;
+    return;
+  }
+  const { menu, target } = pending;
+  const label = menu.capture ? captureLabel(menu.capture) : 'From a file';
+  const savedChains = new Set(data.menus.filter((m) => m.chain).map((m) => m.chain));
+  const opts = [
+    ['new', `New menu: ${menu.name}`],
+    ...data.menus.map((m) => [m.id, `Into ${m.name || 'My menu'}`]),
+    ...chains.filter((c) => !savedChains.has(c.id)).map((c) => [`chain:${c.id}`, `Into ${c.name} (adds its nutrition)`]),
+  ];
+  let body;
+  if (!pending.suggestions) {
+    const toCheck = menu.items.filter((it) => it.check).length;
+    body = `<p class="hint">Adds a new menu with ${menu.items.length} item${menu.items.length === 1 ? '' : 's'}${toCheck ? `, ${toCheck} marked to check` : ''}.</p>`;
+  } else {
+    const base = targetMenu(target);
+    const mixed = base?.capture && menu.capture && base.capture.priceContext !== menu.capture.priceContext;
+    body = `${mixed ? `<p class="warn">This menu has ${esc(base.capture.priceContext)} prices; the page's are ${esc(menu.capture.priceContext)}. Mixing them makes the ranking lie.</p>` : ''}
+      ${
+        pending.suggestions.length
+          ? `<ul class="suggest">${pending.suggestions
+              .map(
+                (s) => `<li class="${s.kind}"><label><input type="checkbox" data-sug="${esc(s.id)}"${pending.ticked.has(s.id) ? ' checked' : ''} /> <span>${SUGGESTION_TEXT[s.kind](s)}</span></label></li>`,
+              )
+              .join('')}</ul>`
+          : '<p class="hint">Nothing new: everything already matches.</p>'
+      }
+      ${pending.same ? `<p class="hint">${pending.same} already match${pending.same === 1 ? 'es' : ''}.</p>` : ''}`;
+  }
+  const f = pending.fees;
+  const feeRow = f
+    ? `<label class="fee-row"><input type="checkbox" data-imp="fees"${pending.feeOn ? ' checked' : ''} /> Use the page's fees for Delivery total: ${[
+        f.to.fee != null && `fee ${money(f.to.fee)}`,
+        f.to.servicePct != null && `service ${f.to.servicePct}%`,
+        f.to.taxPct != null && `tax ${f.to.taxPct}%`,
+      ]
+        .filter(Boolean)
+        .join(', ')}</label>`
+    : '';
+  el.innerHTML = `<div class="import">
+    <h3>📥 ${esc(menu.name)} <span class="count">${menu.items.length} items</span></h3>
+    <p class="hint">${esc(label)}. Nothing changes until you press Apply.</p>
+    <label class="target"><span>Put it</span><select data-imp="target">${opts
+      .map(([v, t]) => `<option value="${esc(v)}"${v === target ? ' selected' : ''}>${esc(t)}</option>`)
+      .join('')}</select></label>
+    ${body}
+    ${feeRow}
+    <div class="row-buttons"><button type="button" data-imp="apply">Apply</button><button type="button" class="ghost" data-imp="dismiss">Dismiss</button></div>
+  </div>`;
+}
+
+function clearHash() {
+  if (location.hash.startsWith('#import=')) history.replaceState(null, '', location.pathname + location.search);
+}
+
+function applyImport() {
+  const { menu, target } = pending;
+  if (target === 'new') {
+    const saved = { name: menu.name, items: menu.items.map((it) => ({ ...it })) };
+    if (menu.capture) saved.capture = menu.capture;
+    data = putMenu(data, saved).data;
+  } else {
+    const base = targetMenu(target);
+    const items = applySuggestions(base.items, pending.suggestions, pending.ticked);
+    data = putMenu(data, { ...base, items, ...(menu.capture ? { capture: menu.capture } : {}) }).data;
+  }
+  if (pending.fees && pending.feeOn) data.settings = { ...data.settings, ...pending.fees.to, delivery: true };
+  persist();
+  pending = null;
+  clearHash();
+  renderAll();
+  renderImporter();
+}
+
+$('importer').addEventListener('change', (e) => {
+  if (!pending || pending.error) return;
+  const t = e.target;
+  if (t.dataset.imp === 'target') {
+    pending.target = t.value;
+    prepareTarget();
+    renderImporter();
+  } else if (t.dataset.imp === 'fees') pending.feeOn = t.checked;
+  else if (t.dataset.sug) {
+    if (t.checked) pending.ticked.add(t.dataset.sug);
+    else pending.ticked.delete(t.dataset.sug);
+  }
+});
+$('importer').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-imp]');
+  if (!b) return;
+  if (b.dataset.imp === 'apply') applyImport();
+  else {
+    pending = null;
+    clearHash();
+    renderImporter();
+  }
+});
+
+$('import-btn').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  if (file.size > 2_000_000) return startImport({ error: 'That file is too big to be a menu.' });
+  startImport(readMenu(await file.text()));
+});
+
+$('export-btn').addEventListener('click', () => {
+  const m = current();
+  if (!m) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([encodeMenu(m)], { type: 'application/json' }));
+  a.download = `goldenmunch-${(m.name || 'menu').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $('io-msg').textContent = 'Saved as a file. Open it on another device with "Import file".';
+});
+
+$('link-btn').addEventListener('click', async () => {
+  const m = current();
+  if (!m) return;
+  const link = `${location.origin}${location.pathname}#import=${encodeLink(m)}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    $('io-msg').textContent = 'Link copied. Open it on your phone or PC to import this menu (the menu is in the link itself; no server sees it).';
+  } catch {
+    $('io-msg').textContent = 'Could not copy the link here: use Export instead.';
+  }
+});
+
+window.addEventListener('hashchange', () => startImport(readLink(location.hash)));
+
 // ---------- start ----------
 
 fetch('data/chains.json')
@@ -302,6 +500,9 @@ fetch('data/chains.json')
   .catch(() => {
     chains = [];
   })
-  .finally(renderAll);
+  .finally(() => {
+    renderAll();
+    startImport(readLink(location.hash));
+  });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

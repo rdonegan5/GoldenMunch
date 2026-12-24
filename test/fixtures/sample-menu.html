@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sunny Side Grill Menu | Order Online - Pickup or Delivery</title>
+    <!-- A made-up restaurant page for testing the GoldenMunch Reader extension (and test/capture.test.js).
+         It mixes the layouts real menu pages use: price on its own line, name and price on one line,
+         sizes with their own prices, a "From" price, a sale price, fees, a promo, and personal details
+         (address, phone) that must never reach the model. Open it with `npm start`:
+         http://localhost:5186/test/fixtures/sample-menu.html -->
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 16px; background: #fafafa; color: #222; }
+      header, section, footer { background: #fff; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
+      .item { border-top: 1px solid #eee; padding: 8px 0; }
+      .name { font-weight: 700; }
+      .desc, .cal { color: #666; font-size: 0.9em; }
+      .price { font-weight: 700; }
+      s { color: #999; }
+      .hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Sunny Side Grill</h1>
+      <div>Deliver to 42 Maple Street, Apt 3</div>
+      <div>Open until 9 pm · 4.7 ★ (1,200 ratings)</div>
+      <div>Delivery fee $2.99</div>
+      <div>Service fee 15%</div>
+      <div>Estimated tax 8.25%</div>
+    </header>
+
+    <section>
+      <h2>Burgers</h2>
+      <div class="item">
+        <div class="name">Classic Smash Burger</div>
+        <div class="desc">Two smashed patties, American cheese, pickles and house sauce on a toasted bun.</div>
+        <div class="price">$9.49</div>
+        <div class="cal">780 Cal</div>
+      </div>
+      <div class="item">
+        <div class="name">Crispy Chicken Sandwich</div>
+        <div class="desc">Buttermilk fried chicken, slaw, spicy mayo</div>
+        <div class="price">$8.99</div>
+        <div class="cal">650 Cal</div>
+      </div>
+      <div class="item">
+        <div><span class="name">Veggie Burger</span> <span class="price">$8.49</span> · <span class="cal">540 Cal</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Bowls</h2>
+      <div class="item">
+        <div class="name">Grilled Chicken Bowl</div>
+        <div class="desc">Rice, black beans, pico, lime crema</div>
+        <div class="price">$11.25</div>
+        <div class="cal">720 Cal</div>
+      </div>
+      <div class="item">
+        <div class="name">Steak Bowl</div>
+        <div class="price">$12.75</div>
+        <div class="cal">810 Cal</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Sides</h2>
+      <div class="item">
+        <div class="name">Fries</div>
+        <div><span>Small $2.99</span> <span>Large $4.49</span></div>
+        <div class="cal">320-560 Cal</div>
+      </div>
+      <div class="item">
+        <div class="name">Side Salad</div>
+        <div class="price">$3.49</div>
+        <div class="cal">150 Cal</div>
+      </div>
+      <div class="item hidden">
+        <div class="name">Secret Menu Item</div>
+        <div class="price">$1.00</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Drinks</h2>
+      <div class="item">
+        <div class="name">Fountain Drink</div>
+        <div class="price">From $1.99</div>
+      </div>
+      <div class="item">
+        <div class="name">Chocolate Shake</div>
+        <div class="price"><s>$5.99</s> $4.99</div>
+      </div>
+    </section>
+
+    <section>
+      <div>Spend $25, save $5 with code SUNNY</div>
+    </section>
+
+    <footer>
+      <div>Questions? Call us at (555) 123-4567 or write to hello@sunnyside.example</div>
+      <div>Hours 11am–9pm</div>
+    </footer>
+  </body>
+</html>

@@ -108,4 +108,7 @@ pngs.forEach((p, i) => {
   offset += p.length;
 });
 writeFileSync(join(root, 'icons/goldenmunch.ico'), Buffer.concat([head, ...pngs]));
-console.log('Wrote icons/icon-180.png, icon-192.png, icon-512.png, icon-maskable-512.png, goldenmunch.ico');
+// The browser extension's toolbar and store-page icons (it can't use files outside its folder).
+mkdirSync(join(root, 'extension/icons'), { recursive: true });
+for (const size of [16, 32, 48, 128]) writeFileSync(join(root, `extension/icons/icon-${size}.png`), png(size, { rounded: true, pad: size <= 32 ? 0 : 0.02 }));
+console.log('Wrote icons/icon-180.png, icon-192.png, icon-512.png, icon-maskable-512.png, goldenmunch.ico, extension/icons/icon-16..128.png');

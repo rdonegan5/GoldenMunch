@@ -38,6 +38,31 @@ a { color: var(--amber); font-weight: 700; }
 .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px 8px; max-width: 1180px; margin: 0 auto; }
 .brand img { filter: drop-shadow(0 3px 0 #f0b93a); }
 .brand h1 { font-size: 1.6rem; font-weight: 900; color: var(--ink); }
+/* the feedback tab lives in the header, in the flow, so it never covers content; themed with our tokens */
+.feedback-slot {
+  margin-left: auto;
+  flex: none;
+  --fb-font: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --fb-weight: 800;
+  --fb-accent: var(--gold);
+  --fb-accent-ink: var(--ink);
+  --fb-tab-border: 2px solid var(--gold-deep);
+  --fb-tab-shadow: 0 3px 0 var(--gold-deep);
+  --fb-tab-radius: 999px;
+  --fb-button-radius: 999px;
+  --fb-bg: var(--card);
+  --fb-ink: var(--ink);
+  --fb-muted: var(--muted);
+  --fb-border: 1.5px solid var(--line);
+  --fb-radius: var(--r);
+  --fb-shadow: var(--shadow), 0 18px 40px -12px rgba(160, 100, 0, 0.45);
+  --fb-field: #fff;
+  --fb-field-border: 2px solid var(--line);
+  --fb-field-radius: 14px;
+  --fb-focus: var(--amber);
+  --fb-error: var(--tomato);
+  --fb-top: 76px;
+}
 .brand p { margin: 0; color: var(--muted); font-weight: 600; font-size: 0.92rem; }
 
 /* ---------- layout: phone first ---------- */

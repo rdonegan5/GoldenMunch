@@ -162,27 +162,33 @@
 
     var CSS = [
         ':host{all:initial}',
-        '*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}',
-        '.tab{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:16px;z-index:2147483000;border:0;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;color:#fff;background:var(--acc,#3b6fd8);box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;opacity:.92}',
+        // The page can theme it: custom properties (--fb-*) pass into the shadow root.
+        '*{box-sizing:border-box;font-family:var(--fb-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}',
+        '.tab{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:16px;z-index:2147483000;border:var(--fb-tab-border,0);border-radius:var(--fb-tab-radius,999px);padding:9px 14px;font-size:14px;font-weight:var(--fb-weight,600);color:var(--fb-accent-ink,#fff);background:var(--fb-accent,var(--acc,#3b6fd8));box-shadow:var(--fb-tab-shadow,0 2px 10px rgba(0,0,0,.25));cursor:pointer;opacity:.92}',
         '.tab:hover,.tab:focus-visible{opacity:1}',
         '.left .tab{right:auto;left:16px}',
-        '.panel{position:fixed;bottom:calc(64px + env(safe-area-inset-bottom,0px));right:16px;z-index:2147483001;width:min(340px,calc(100vw - 32px));background:#fff;color:#1b1f24;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.28);padding:14px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.4}',
+        // slot mode: the page gave it a place (data-cortex-feedback-slot), so it sits in the flow and covers nothing
+        '.inline .tab{position:static;opacity:1}',
+        '.panel{position:fixed;bottom:calc(64px + env(safe-area-inset-bottom,0px));right:16px;z-index:2147483001;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;background:var(--fb-bg,#fff);color:var(--fb-ink,#1b1f24);border:var(--fb-border,0);border-radius:var(--fb-radius,14px);box-shadow:var(--fb-shadow,0 8px 32px rgba(0,0,0,.28));padding:14px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.4}',
         '.left .panel{right:auto;left:16px}',
+        '.inline .panel{bottom:auto;top:calc(var(--fb-top,72px) + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))}',
         '.panel[hidden],.tab[hidden],.form[hidden],.done[hidden]{display:none}',
         '.head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}',
         '.x{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:inherit;padding:2px 6px;border-radius:6px}',
         '.form{display:flex;flex-direction:column;gap:10px}',
-        'select,textarea{width:100%;font:inherit;color:inherit;background:#f4f6f8;border:1px solid #cfd6de;border-radius:8px;padding:8px}',
+        'select,textarea{width:100%;font:inherit;color:inherit;background:var(--fb-field,#f4f6f8);border:var(--fb-field-border,1px solid #cfd6de);border-radius:var(--fb-field-radius,8px);padding:8px}',
         'textarea{min-height:96px;resize:vertical}',
-        'select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc,#3b6fd8);outline-offset:1px}',
+        'select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--fb-focus,var(--fb-accent,var(--acc,#3b6fd8)));outline-offset:1px}',
         '.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}',
-        '.fine{font-size:12px;color:#5d6773}',
+        '.fine{font-size:12px;color:var(--fb-muted,#5d6773)}',
         '.row{display:flex;gap:8px;align-items:center;justify-content:space-between}',
-        '.send{border:0;border-radius:8px;padding:8px 16px;font:inherit;font-weight:600;color:#fff;background:var(--acc,#3b6fd8);cursor:pointer}',
+        '.send{border:var(--fb-tab-border,0);border-radius:var(--fb-button-radius,8px);padding:8px 16px;font:inherit;font-weight:var(--fb-weight,600);color:var(--fb-accent-ink,#fff);background:var(--fb-accent,var(--acc,#3b6fd8));box-shadow:var(--fb-tab-shadow,none);cursor:pointer}',
         '.send[disabled]{opacity:.6;cursor:default}',
         '.msg{font-size:13px;color:#b3261e;min-height:1em}',
         '.done{font-size:15px;font-weight:600;padding:14px 0;text-align:center}',
-        '@media (prefers-color-scheme:dark){.panel{background:#1f242b;color:#e8ecf1}select,textarea{background:#14181d;border-color:#3a434e}.fine{color:#9aa5b1}.msg{color:#ff8a80}}',
+        // a themed page's own colours win in both schemes (it decides its dark mode itself)
+        '.msg{color:var(--fb-error,#b3261e)}',
+        '@media (prefers-color-scheme:dark){.panel{background:var(--fb-bg,#1f242b);color:var(--fb-ink,#e8ecf1)}select,textarea{background:var(--fb-field,#14181d);border:var(--fb-field-border,1px solid #3a434e)}.fine{color:var(--fb-muted,#9aa5b1)}.msg{color:var(--fb-error,#ff8a80)}}',
     ].join('\n');
 
     function el(doc, tag, attrs, text) {
@@ -211,7 +217,8 @@
         // the shadow root keeps its styles and the page's apart; browsers without it (pre-2020) get no tab
         if (!host.attachShadow) return null;
         var root = host.attachShadow({ mode: 'open' });
-        var wrap = el(doc, 'div', { class: opts.position === 'left' ? 'left' : 'right' });
+        var slot = opts.slot || (doc.querySelector ? doc.querySelector('[data-cortex-feedback-slot]') : null);
+        var wrap = el(doc, 'div', { class: (opts.position === 'left' ? 'left' : 'right') + (slot ? ' inline' : '') });
         // CSSOM, not a style attribute: a strict CSP (no 'unsafe-inline') allows it
         if (opts.accent && /^#[0-9a-f]{3,8}$/i.test(opts.accent) && wrap.style && wrap.style.setProperty) wrap.style.setProperty('--acc', opts.accent);
         // a constructed stylesheet passes style-src 'self'; a <style> element is the fallback for old browsers
@@ -292,7 +299,7 @@
             if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault && e.preventDefault(); submit(); }
         });
 
-        doc.body.appendChild(host);
+        (slot || doc.body).appendChild(host);
 
         // the offline queue: when the connection comes back, a while after loading, and every minute while waiting
         function retry() { if (c.queue().length) c.flush(); }
